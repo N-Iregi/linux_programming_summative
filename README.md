@@ -27,6 +27,8 @@ All commands in this document were tested on **Ubuntu 24.04 (x86-64)** with **NA
 
 
 ## 2. Repository Structure
+
+```text
 linux_programming_summative/
 ├── README.md
 ├── project1_reverse_engineering/
@@ -49,7 +51,7 @@ linux_programming_summative/
     ├── protocol.h  net_util.h  net_util.c  events.h  events.c
     ├── server.c  client.c
     └── run_demo.sh  demo_output.txt
-
+```
 
 Clone the repository:
 
