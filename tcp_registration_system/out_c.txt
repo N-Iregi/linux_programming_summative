@@ -1,0 +1,13 @@
+[SUCCESS] Connected to University Event Registration Server
+Enter student ID: S1012
+[SUCCESS] Authenticated as S1012
+
+ID     Event                    Capacity  Registered  Available
+101    AI Workshop              5         1           4
+102    Cybersecurity Seminar    4         4           0
+103    Research Conference      6         6           0
+
+Event ID to register (L = list, 0 = exit): [ERROR] Server shutting down
+
+[ERROR] Connection to server lost.
+

@@ -1,0 +1,154 @@
+[15:03:13] Multi-Threaded TCP Server listening on port 8080 (Ctrl+C to stop)
+[15:03:14] New connection from 127.0.0.1:36092 (slot 0)
+[15:03:14] Student S1001 authenticated (127.0.0.1:36092)
+[15:03:14] Connected clients (1): S1001
+[15:03:14] S1001 REGISTERED for event 101 (places left: 4)
+[15:03:14] S1001 ended the session (QUIT)
+[15:03:14] Connected clients: 0
+[15:03:14] New connection from 127.0.0.1:36098 (slot 0)
+[15:03:14] Client 127.0.0.1:36098 REJECTED: unknown student ID 'X9999'
+[15:03:14] (not logged in) session closed by server
+[15:03:14] Connected clients: 0
+[15:03:14] New connection from 127.0.0.1:36110 (slot 0)
+[15:03:14] Student S1001 authenticated (127.0.0.1:36110)
+[15:03:14] Connected clients (1): S1001
+[15:03:14] S1001 DUPLICATE request for event 101
+[15:03:14] S1001 ended the session (QUIT)
+[15:03:14] Connected clients: 0
+[15:03:14] New connection from 127.0.0.1:36112 (slot 0)
+[15:03:14] Student S1002 authenticated (127.0.0.1:36112)
+[15:03:14] Connected clients (1): S1002
+[15:03:14] S1002 ended the session (QUIT)
+[15:03:14] Connected clients: 0
+[15:03:15] New connection from 127.0.0.1:36118 (slot 0)
+[15:03:15] Student S1002 authenticated (127.0.0.1:36118)
+[15:03:15] Connected clients (1): S1002
+[15:03:15] New connection from 127.0.0.1:36128 (slot 1)
+[15:03:15] New connection from 127.0.0.1:36138 (slot 2)
+[15:03:15] Student S1003 authenticated (127.0.0.1:36128)
+[15:03:15] Connected clients (3): S1002 S1003 (login)
+[15:03:15] Student S1004 authenticated (127.0.0.1:36138)
+[15:03:15] Connected clients (3): S1002 S1003 S1004
+[15:03:15] New connection from 127.0.0.1:36148 (slot 3)
+[15:03:15] Student S1005 authenticated (127.0.0.1:36148)
+[15:03:15] Connected clients (4): S1002 S1003 S1004 S1005
+[15:03:15] New connection from 127.0.0.1:36160 (slot 4)
+[15:03:15] Student S1006 authenticated (127.0.0.1:36160)
+[15:03:15] Connected clients (5): S1002 S1003 S1004 S1005 S1006
+[15:03:15] New connection from 127.0.0.1:36174 (slot 5)
+[15:03:15] Student S1007 authenticated (127.0.0.1:36174)
+[15:03:15] Connected clients (6): S1002 S1003 S1004 S1005 S1006 S1007
+[15:03:15] New connection from 127.0.0.1:36176 (slot 6)
+[15:03:15] Student S1008 authenticated (127.0.0.1:36176)
+[15:03:15] Connected clients (7): S1002 S1003 S1004 S1005 S1006 S1007 S1008
+[15:03:15] New connection from 127.0.0.1:36182 (slot 7)
+[15:03:15] Student S1009 authenticated (127.0.0.1:36182)
+[15:03:15] Connected clients (8): S1002 S1003 S1004 S1005 S1006 S1007 S1008 S1009
+[15:03:17] S1002 REGISTERED for event 102 (places left: 3)
+[15:03:17] S1003 REGISTERED for event 102 (places left: 2)
+[15:03:17] S1004 REGISTERED for event 102 (places left: 1)
+[15:03:17] S1005 REGISTERED for event 102 (places left: 0)
+[15:03:17] S1006 DENIED: event 102 is full
+[15:03:17] S1007 DENIED: event 102 is full
+[15:03:17] S1008 DENIED: event 102 is full
+[15:03:17] S1009 DENIED: event 102 is full
+[15:03:18] S1002 ended the session (QUIT)
+[15:03:18] Connected clients: 7
+[15:03:18] S1003 ended the session (QUIT)
+[15:03:18] Connected clients: 6
+[15:03:18] S1004 ended the session (QUIT)
+[15:03:18] Connected clients: 5
+[15:03:18] S1005 ended the session (QUIT)
+[15:03:18] Connected clients: 4
+[15:03:18] S1006 ended the session (QUIT)
+[15:03:18] Connected clients: 3
+[15:03:18] S1007 ended the session (QUIT)
+[15:03:18] Connected clients: 2
+[15:03:18] S1008 ended the session (QUIT)
+[15:03:18] Connected clients: 1
+[15:03:18] S1009 ended the session (QUIT)
+[15:03:18] Connected clients: 0
+[15:03:23] New connection from 127.0.0.1:36196 (slot 0)
+[15:03:23] Student S1010 authenticated (127.0.0.1:36196)
+[15:03:23] Connected clients (1): S1010
+[15:03:23] S1010 DENIED: event 102 is full
+[15:03:23] S1010 ended the session (QUIT)
+[15:03:23] Connected clients: 0
+[15:03:23] New connection from 127.0.0.1:36208 (slot 0)
+[15:03:23] Student S1001 authenticated (127.0.0.1:36208)
+[15:03:23] Connected clients (1): S1001
+[15:03:23] New connection from 127.0.0.1:36222 (slot 1)
+[15:03:23] Student S1002 authenticated (127.0.0.1:36222)
+[15:03:23] Connected clients (2): S1001 S1002
+[15:03:23] New connection from 127.0.0.1:36236 (slot 2)
+[15:03:23] Student S1003 authenticated (127.0.0.1:36236)
+[15:03:23] Connected clients (3): S1001 S1002 S1003
+[15:03:23] New connection from 127.0.0.1:36246 (slot 3)
+[15:03:23] Student S1004 authenticated (127.0.0.1:36246)
+[15:03:23] Connected clients (4): S1001 S1002 S1003 S1004
+[15:03:23] New connection from 127.0.0.1:36250 (slot 4)
+[15:03:23] Student S1005 authenticated (127.0.0.1:36250)
+[15:03:23] Connected clients (5): S1001 S1002 S1003 S1004 S1005
+[15:03:23] New connection from 127.0.0.1:36252 (slot 5)
+[15:03:23] Student S1006 authenticated (127.0.0.1:36252)
+[15:03:23] Connected clients (6): S1001 S1002 S1003 S1004 S1005 S1006
+[15:03:23] New connection from 127.0.0.1:36268 (slot 6)
+[15:03:23] Student S1007 authenticated (127.0.0.1:36268)
+[15:03:23] Connected clients (7): S1001 S1002 S1003 S1004 S1005 S1006 S1007
+[15:03:23] New connection from 127.0.0.1:36282 (slot 7)
+[15:03:23] Student S1008 authenticated (127.0.0.1:36282)
+[15:03:23] Connected clients (8): S1001 S1002 S1003 S1004 S1005 S1006 S1007 S1008
+[15:03:23] New connection from 127.0.0.1:36294 (slot 8)
+[15:03:23] Student S1009 authenticated (127.0.0.1:36294)
+[15:03:23] Connected clients (9): S1001 S1002 S1003 S1004 S1005 S1006 S1007 S1008 S1009
+[15:03:23] New connection from 127.0.0.1:36306 (slot 9)
+[15:03:23] Student S1010 authenticated (127.0.0.1:36306)
+[15:03:23] Connected clients (10): S1001 S1002 S1003 S1004 S1005 S1006 S1007 S1008 S1009 S1010
+[15:03:25] S1001 REGISTERED for event 103 (places left: 5)
+[15:03:25] S1002 REGISTERED for event 103 (places left: 4)
+[15:03:25] S1003 REGISTERED for event 103 (places left: 3)
+[15:03:25] S1004 REGISTERED for event 103 (places left: 2)
+[15:03:25] S1005 REGISTERED for event 103 (places left: 1)
+[15:03:25] S1006 REGISTERED for event 103 (places left: 0)
+[15:03:25] S1007 DENIED: event 103 is full
+[15:03:25] S1008 DENIED: event 103 is full
+[15:03:25] S1009 DENIED: event 103 is full
+[15:03:25] S1010 DENIED: event 103 is full
+[15:03:26] S1001 ended the session (QUIT)
+[15:03:26] Connected clients: 9
+[15:03:26] S1002 ended the session (QUIT)
+[15:03:26] Connected clients: 8
+[15:03:26] S1003 ended the session (QUIT)
+[15:03:26] Connected clients: 7
+[15:03:26] S1004 ended the session (QUIT)
+[15:03:26] Connected clients: 6
+[15:03:26] S1005 ended the session (QUIT)
+[15:03:26] Connected clients: 5
+[15:03:26] S1006 ended the session (QUIT)
+[15:03:26] Connected clients: 4
+[15:03:26] S1007 ended the session (QUIT)
+[15:03:26] Connected clients: 3
+[15:03:26] S1008 ended the session (QUIT)
+[15:03:26] Connected clients: 2
+[15:03:26] S1009 ended the session (QUIT)
+[15:03:26] Connected clients: 1
+[15:03:26] S1010 ended the session (QUIT)
+[15:03:26] Connected clients: 0
+[15:03:30] New connection from 127.0.0.1:40696 (slot 0)
+[15:03:30] Student S1011 authenticated (127.0.0.1:40696)
+[15:03:30] Connected clients (1): S1011
+[15:03:31] S1011 disconnected (connection closed by client)
+[15:03:31] Connected clients: 0
+[15:03:32] New connection from 127.0.0.1:40708 (slot 0)
+[15:03:32] (not logged in) disconnected (connection closed by client)
+[15:03:32] Connected clients: 0
+[15:03:33] New connection from 127.0.0.1:40716 (slot 0)
+[15:03:33] Student S1012 authenticated (127.0.0.1:40716)
+[15:03:33] Connected clients (1): S1012
+[15:03:34] Shutting down...
+[15:03:34] S1012 closed by server shutdown
+[15:03:34] Connected clients: 0
+[15:03:34] Final registration counts:
+  Event 101 (AI Workshop): 1/5 registered
+  Event 102 (Cybersecurity Seminar): 4/4 registered
+  Event 103 (Research Conference): 6/6 registered

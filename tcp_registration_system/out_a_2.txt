@@ -1,0 +1,16 @@
+[SUCCESS] Connected to University Event Registration Server
+Enter student ID: S1002
+[SUCCESS] Authenticated as S1002
+
+ID     Event                    Capacity  Registered  Available
+101    AI Workshop              5         1           4
+102    Cybersecurity Seminar    4         0           4
+103    Research Conference      6         0           6
+
+Event ID to register (L = list, 0 = exit): 102
+[SUCCESS] Registered for event 102. Places left: 3
+Event ID to register (L = list, 0 = exit): 
+[NOTICE] Event 102 is now full
+0
+[SUCCESS] Goodbye S1002
+Registration session closed. Goodbye, S1002.
