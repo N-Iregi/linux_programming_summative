@@ -1,5 +1,8 @@
 # Linux Systems Programming: Summative Projects
+
 A collection of low-level systems programming projects covering ELF binary reverse engineering, x86-64 assembly, native Python C extensions, POSIX multithreading with synchronization, and concurrent TCP socket programming on Linux.
+
+---
 
 ## Table of Contents
 1. [Overview](#1-overview)
@@ -13,6 +16,8 @@ A collection of low-level systems programming projects covering ELF binary rever
 9. [Project 5: Concurrent TCP University Event Registration](#9-project-5-concurrent-tcp-university-event-registration)
 10. [Troubleshooting](#10-troubleshooting)
 
+---
+
 ## 1. Overview
 
 | Project | Topic | Language / Tools | Key Concepts |
@@ -25,6 +30,7 @@ A collection of low-level systems programming projects covering ELF binary rever
 
 All commands in this document were tested on **Ubuntu 24.04 (x86-64)** with **NASM 2.15.05**, **GCC**, **GNU ld**, **GDB**, **strace**, and **Python 3.12**. The projects are Linux-only (use WSL2 on Windows).
 
+---
 
 ## 2. Repository Structure
 
@@ -58,12 +64,12 @@ Clone the repository:
 ```bash
 git clone git@github.com:N-Iregi/linux_programming_summative.git
 cd linux_programming_summative
-
 ```
 
 ---
 
 ## 3. Requirements and Setup
+
 Install all required build, analysis, and runtime tools once:
 
 ```bash
@@ -72,7 +78,7 @@ sudo apt install -y build-essential binutils gdb strace nasm python3 python3-dev
 ```
 
 | Tool | Needed For | Check With |
-| --- | --- | --- |
+| :--- | :--- | :--- |
 | `gcc`, `strip` | Projects 1, 3, 4, 5 | `gcc --version` |
 | `readelf`, `objdump` (`binutils`) | Project 1 | `readelf --version` |
 | `strace`, `gdb` | Project 1 | `gdb --version` |
@@ -85,73 +91,59 @@ sudo apt install -y build-essential binutils gdb strace nasm python3 python3-dev
 ## 4. Quick Reference
 
 | Project | Compile | Run |
-| --- | --- | --- |
-| **1** | `gcc -Wall -O0 -fno-inline -o program program.c && strip program`<br>
-
-<br>`gcc -Wall -O0 -g -fno-inline -o program_debug program.c` | `./program`<br>
-
-<br>`strace ./program`<br>
-
-<br>`gdb ./program_debug` |
+| :--- | :--- | :--- |
+| **1** | `gcc -Wall -O0 -fno-inline -o bank_system bank_system.c && strip bank_system`<br>`gcc -Wall -O0 -g -fno-inline -o bank_debug bank_system.c` | `./bank_system`<br>`strace ./bank_system`<br>`gdb ./bank_debug` |
 | **2** | `nasm -f elf64 sensor_stats.asm -o sensor_stats.o && ld sensor_stats.o -o sensor_stats` | `./sensor_stats` |
 | **3** | `python3 setup.py build_ext --inplace` | `python3 test_sensor_processor.py` |
 | **4** | `gcc -Wall -Wextra -pthread -o library_reservation library_reservation.c` | `./library_reservation` |
-| **5** | `gcc -Wall -Wextra -pthread server.c events.c net_util.c -o server`<br>
-
-<br>`gcc -Wall -Wextra -pthread client.c net_util.c -o client` | `./server` then `./client` |
+| **5** | `gcc -Wall -Wextra -pthread server.c events.c net_util.c -o server`<br>`gcc -Wall -Wextra -pthread client.c net_util.c -o client` | `./server` then `./client` |
 
 ---
 
 ## 5. Project 1: Investigating and Reverse Engineering an ELF Executable
 
 ### 5.1 Overview
-
-`program.c` implements a bank transaction processing simulator using a global account balance (`double balance = 1000.00`), a `struct transaction` definition, dynamic heap allocation via `malloc()`/`free()`, and exactly three user-defined functions (`init_transactions`, `process_transactions`, and `print_summary`) alongside `main()`.
+`bank_system.c` implements a bank transaction processing simulator using a global account balance (`double balance = 1000.00`), a `struct transaction` definition, dynamic heap allocation via `malloc()`/`free()`, and exactly three user-defined functions (`init_transactions`, `process_transactions`, and `print_summary`) alongside `main()`.
 
 The project investigates the compiled ELF binary across four stages:
-
 * **Part A (Development):** Compiling without optimization (`-O0`) or inlining (`-fno-inline`), then stripping symbol tables (`strip`).
 * **Part B (Static Analysis):** Inspecting ELF headers, section layouts (`.text`, `.data`, `.bss`, `.plt`, `.got`), dynamic linking, and reconstructing functions, loops, and branches from x86-64 disassembly (`readelf` and `objdump`).
 * **Part C (Dynamic Analysis):** Tracing kernel system calls (`execve`, `brk`, `mmap`, `fstat`, `write`, `exit_group`) via `strace`.
 * **Part D (Runtime Debugging):** Inspecting call stacks and comparing global (`.data`), heap (`malloc`), and stack memory addresses in `gdb`.
 
 ### 5.2 Compile
-
 Run from the `project1_reverse_engineering/` folder:
 
 ```bash
 # 1. Build stripped production executable (Parts A, B, and C)
-gcc -Wall -O0 -fno-inline -o program program.c
-strip program
+gcc -Wall -O0 -fno-inline -o bank_system bank_system.c
+strip bank_system
 
 # 2. Build unstripped debug executable with DWARF symbols (Part D)
-gcc -Wall -O0 -g -fno-inline -o program_debug program.c
-
+gcc -Wall -O0 -g -fno-inline -o bank_debug bank_system.c
 ```
 
 ### 5.3 Run & Inspect
-
 Execute the binary and run the static, dynamic, and debugging analysis commands:
 
 ```bash
 # Run the stripped binary
-./program
+./bank_system
 
 # Part B: Static ELF and disassembly inspection
-readelf -h program
-readelf -S program
-readelf -d program
-objdump -d -M intel program
+readelf -h bank_system
+readelf -S bank_system
+readelf -d bank_system
+objdump -d -M intel bank_system
 
 # Part C: System call tracing
-strace ./program
+strace ./bank_system
 
 # Part D: Interactive memory and call-stack debugging
-gdb ./program_debug
-
+gdb ./bank_debug
 ```
 
-Inside `gdb ./program_debug`, set breakpoints and inspect memory regions:
+Inside `gdb ./bank_debug`, set breakpoints and inspect memory regions:
 
 ```gdb
 break _start
@@ -167,15 +159,13 @@ print &balance
 print *tx@5
 print i
 print &i
-
 ```
 
 ### 5.4 Inputs
-
 The program requires no interactive runtime input. It initializes a starting global balance of `$1000.00` and dynamically allocates a 5-element `struct transaction` array populated with:
 
 | Index | Transaction ID | Type | Amount |
-| --- | --- | --- | --- |
+| :--- | :--- | :--- | :--- |
 | `0` | `101` | `"deposit"` | `$500.00` |
 | `1` | `102` | `"withdrawal"` | `$200.00` |
 | `2` | `103` | `"deposit"` | `$150.50` |
@@ -185,7 +175,6 @@ The program requires no interactive runtime input. It initializes a starting glo
 ### 5.5 Expected Output
 
 #### Standard Program Output (`./program`)
-
 ```text
 Initial Balance:   $1000.00
 
@@ -199,37 +188,27 @@ ID 105: Deposited $300.00
 Total Deposits:    $950.50
 Total Withdrawals: $275.25
 Final Balance:     $1675.25
-
 ```
 
 #### Expected Analysis Findings (Parts B, C, and D)
-
 * **Static Analysis (`readelf` / `objdump`):**
-* **Format & Type:** `ELF64`, `x86-64` little-endian, `DYN` (Position-Independent Executable), dynamically linked against `libc.so.6`.
-* **Sections:** `.text` holds executable code; `.data` holds initialized global `balance`; `.bss` holds zero-initialized globals; `.plt`/`.plt.sec` and `.got` handle lazy runtime resolution of `malloc`, `printf`/`puts`, `strcmp`, and `free`.
-
-
+  * **Format & Type:** `ELF64`, `x86-64` little-endian, `DYN` (Position-Independent Executable), dynamically linked against `libc.so.6`.
+  * **Sections:** `.text` holds executable code; `.data` holds initialized global `balance`; `.bss` holds zero-initialized globals; `.plt`/`.plt.sec` and `.got` handle lazy runtime resolution of `malloc`, `printf`/`puts`, `strcmp`, and `free`.
 * **Dynamic Analysis (`strace ./program`):**
-* Startup (`execve`, `openat`, `read`, `close`), memory management (`brk` expanding the heap for `malloc`, `mmap` mapping `libc.so.6`), I/O (`fstat(1, ...)` detecting line-buffered `stdout`, `write(1, ...)`), and termination (`exit_group(0)`).
-
-
+  * Startup (`execve`, `openat`, `read`, `close`), memory management (`brk` expanding the heap for `malloc`, `mmap` mapping `libc.so.6`), I/O (`fstat(1, ...)` detecting line-buffered `stdout`, `write(1, ...)`), and termination (`exit_group(0)`).
 * **GDB Memory Inspection (`./program_debug`):**
-* **Global (`&balance`):** Located in the `.data` segment (`0x555555558010` range), persisting for the entire program lifetime.
-* **Heap (`tx`):** Allocated via `malloc()` (`0x5555555596b0` range), persisting across function calls until `free(tx_list)`.
-* **Stack (`&i`):** Located in high memory (`0x7fffffffe31c` range), automatically allocated and reclaimed with `process_transactions`'s stack frame.
-
-
+  * **Global (`&balance`):** Located in the `.data` segment (`0x555555558010` range), persisting for the entire program lifetime.
+  * **Heap (`tx`):** Allocated via `malloc()` (`0x5555555596b0` range), persisting across function calls until `free(tx_list)`.
+  * **Stack (`&i`):** Located in high memory (`0x7fffffffe31c` range), automatically allocated and reclaimed with `process_transactions`'s stack frame.
 
 ---
 
 ## 6. Project 2: Assembly-Based Sensor Data Validation
 
 ### 6.1 Overview
-
 `sensor_stats.asm` reads a text file named `sensor_readings.txt` (one measurement per line), validates each line, and prints statistics. It uses raw Linux system calls (`open`, `read`, `close`, `write`, `exit`) and no C library.
 
 A line is a valid measurement only if it is a whole number from `0` to `100` inclusive. Everything else is invalid:
-
 * Letters or mixed text (`invalid`, `12abc`)
 * Negative numbers (`-5`) and explicit signs (`+5`)
 * Numbers above `100` (`101`)
@@ -239,26 +218,21 @@ A line is a valid measurement only if it is a whole number from `0` to `100` inc
 Both Unix (`LF`) and Windows (`CRLF`) line endings are accepted. A last line without a trailing newline is still counted, and leading zeros are accepted (`007` counts as `7`).
 
 ### 6.2 Compile
-
 Run from the `project2_assembly/` folder:
 
 ```bash
 nasm -f elf64 sensor_stats.asm -o sensor_stats.o
 ld sensor_stats.o -o sensor_stats
-
 ```
 
 ### 6.3 Run
-
 ```bash
 ./sensor_stats
-
 ```
 
 The program takes no command-line arguments. It always reads `sensor_readings.txt` from the current directory, so run it from the folder that contains that file.
 
 ### 6.4 Input
-
 `sensor_readings.txt`, one entry per line. The sample file:
 
 ```text
@@ -268,13 +242,11 @@ invalid
 18
 42
 -5
-
 ```
 
 **Limit:** The file is read in one `read` syscall of up to 64 KB (`65,536` bytes).
 
 ### 6.5 Expected Output
-
 The output is always these six lines:
 
 ```text
@@ -284,79 +256,66 @@ Invalid measurements: Z
 Sum of valid measurements: S
 Minimum measurement: MIN
 Maximum measurement: MAX
-
 ```
 
 * **Test A — Sample file above (LF endings):**
-```text
-Total records: 6
-Valid measurements: 4
-Invalid measurements: 2
-Sum of valid measurements: 115
-Minimum measurement: 18
-Maximum measurement: 42
+  ```text
+  Total records: 6
+  Valid measurements: 4
+  Invalid measurements: 2
+  Sum of valid measurements: 115
+  Minimum measurement: 18
+  Maximum measurement: 42
+  ```
+  *(Note: The assignment brief contains a typographical error showing a sum of `70` and maximum of `30` for this input; `25 + 30 + 18 + 42 = 115` and the maximum valid value is `42`.)*
 
-```
-
-
-*(Note: The assignment brief contains a typographical error showing a sum of `70` and maximum of `30` for this input; `25 + 30 + 18 + 42 = 115` and the maximum valid value is `42`.)*
 * **Test B — Same data with Windows (`CRLF`) line endings:**
-Output is identical to Test A.
+  Output is identical to Test A.
+
 * **Test C — Boundaries, empty line, and junk (`10`, empty line, `101`, `100`, `0`, `12abc`, ` 7`, `007`):**
-```text
-Total records: 8
-Valid measurements: 4
-Invalid measurements: 4
-Sum of valid measurements: 117
-Minimum measurement: 0
-Maximum measurement: 100
+  ```text
+  Total records: 8
+  Valid measurements: 4
+  Invalid measurements: 4
+  Sum of valid measurements: 117
+  Minimum measurement: 0
+  Maximum measurement: 100
+  ```
+  *(Valid values: `10`, `100`, `0`, `007` (`7`). Invalid values: empty line, `101`, `12abc`, ` 7`.)*
 
-```
-
-
-*(Valid values: `10`, `100`, `0`, `007` (`7`). Invalid values: empty line, `101`, `12abc`, ` 7`.)*
 * **Test D — No valid measurements (`abc`, empty line, `-1`):**
-```text
-Total records: 3
-Valid measurements: 0
-Invalid measurements: 3
-Sum of valid measurements: 0
-Minimum measurement: N/A
-Maximum measurement: N/A
-
-```
-
+  ```text
+  Total records: 3
+  Valid measurements: 0
+  Invalid measurements: 3
+  Sum of valid measurements: 0
+  Minimum measurement: N/A
+  Maximum measurement: N/A
+  ```
 
 * **Test E — Empty file:**
-```text
-Total records: 0
-Valid measurements: 0
-Invalid measurements: 0
-Sum of valid measurements: 0
-Minimum measurement: N/A
-Maximum measurement: N/A
-
-```
-
+  ```text
+  Total records: 0
+  Valid measurements: 0
+  Invalid measurements: 0
+  Sum of valid measurements: 0
+  Minimum measurement: N/A
+  Maximum measurement: N/A
+  ```
 
 * **Test F — File missing or unreadable:**
-```text
-Error: cannot open sensor_readings.txt
-
-```
-
-
-Exits with status code `1` (`0` on success; verify with `echo $?`).
+  ```text
+  Error: cannot open sensor_readings.txt
+  ```
+  Exits with status code `1` (`0` on success; verify with `echo $?`).
 
 ### 6.6 Creating the Test Files
-
 ```bash
 printf '25\n30\ninvalid\n18\n42\n-5\n' > sensor_readings.txt              # Test A
 printf '25\r\n30\r\ninvalid\r\n18\r\n42\r\n-5\r\n' > sensor_readings.txt   # Test B
 printf 'abc\n\n-1\n' > sensor_readings.txt                                 # Test D
 : > sensor_readings.txt                                                    # Test E
 rm sensor_readings.txt                                                     # Test F
-
 ```
 
 ---
@@ -364,11 +323,10 @@ rm sensor_readings.txt                                                     # Tes
 ## 7. Project 3: Python C Extension for IoT Sensor Data
 
 ### 7.1 Overview
-
 `sensor_processor` is a native Python 3 extension module built with the Python C API (`<Python.h>`) and `setuptools`. It moves sensor filtering and statistics out of interpreted Python loops into compiled, `-O2`-optimized C code. All calculations use C `double` values, and inputs are validated before processing.
 
 | Function | Returns | Description |
-| --- | --- | --- |
+| :--- | :--- | :--- |
 | `filter_readings(data, minimum, maximum)` | `list` of `float` | Keeps readings inside the inclusive `[minimum, maximum]` range |
 | `count_outliers(data, minimum, maximum)` | `int` | Counts readings outside the inclusive range |
 | `moving_average(data, window)` | `list` of `float` | Average of each contiguous group of `window` readings (sliding sum, $O(n)$) |
@@ -376,42 +334,32 @@ rm sensor_readings.txt                                                     # Tes
 | `sensor_summary(data)` | `dict` | Returns `samples`, `minimum`, `maximum`, `average`, and `above_average` |
 
 ### 7.2 Compile
-
 Run from the `project3_c_extension/` folder using either option:
 
 **Option A: `setuptools` (recommended)**
-
 ```bash
 python3 setup.py build_ext --inplace
-
 ```
-
 This compiles `sensor_processor.c` with `-O2 -Wall -Wextra` and creates `sensor_processor.cpython-<version>-x86_64-linux-gnu.so` in the current folder.
 
-**Option B: Plain `gcc**`
-
+**Option B: Plain `gcc`**
 ```bash
 gcc -O2 -Wall -Wextra -shared -fPIC $(python3-config --includes) \
     sensor_processor.c -o sensor_processor$(python3-config --extension-suffix)
-
 ```
-
 *(The output filename must retain the `--extension-suffix` ending so Python's importer can locate the module.)*
 
 ### 7.3 Run
-
 Quick verification (expected output: `30.0`):
 
 ```bash
 python3 -c "import sensor_processor; print(sensor_processor.maximum_difference([10.0, 25.0, 40.0, 15.0]))"
-
 ```
 
 Full test suite and benchmark:
 
 ```bash
 python3 test_sensor_processor.py
-
 ```
 
 *(Run Python from the directory containing the compiled `.so` file so `import sensor_processor` succeeds.)*
@@ -419,7 +367,7 @@ python3 test_sensor_processor.py
 ### 7.4 Inputs
 
 | Argument | Accepted Values |
-| --- | --- |
+| :--- | :--- |
 | `data` | A `list` or `tuple` of `int` or `float` values (any other container or item type is rejected) |
 | `minimum`, `maximum` | Finite numbers (`int` or `float`) with `minimum <= maximum` |
 | `window` | An integer from `1` to `len(data)` inclusive |
@@ -429,7 +377,6 @@ python3 test_sensor_processor.py
 ### 7.5 Expected Output
 
 #### Normal Usage
-
 ```python
 filter_readings([10.5, 25.0, 110.0, 35.5], 20.0, 40.0)  # -> [25.0, 35.5]
 count_outliers([10.5, 25.0, 110.0, 35.5], 20.0, 40.0)   # -> 2
@@ -437,15 +384,12 @@ moving_average([10.0, 20.0, 30.0, 40.0], 2)             # -> [15.0, 25.0, 35.0]
 maximum_difference([10.0, 25.0, 40.0, 15.0])            # -> 30.0
 sensor_summary([10.0, 20.0, 30.0, 40.0])
 # -> {'samples': 4, 'minimum': 10.0, 'maximum': 40.0, 'average': 25.0, 'above_average': 2}
-
 ```
-
 Tuples behave identically to lists, integers are promoted to `float`, and range boundaries are inclusive (`[20.0, 40.0, 40.1]` with range `20` to `40` returns `[20.0, 40.0]`).
 
 #### Empty Input Handling
-
 | Call | Result / Exception |
-| --- | --- |
+| :--- | :--- |
 | `filter_readings([], 0.0, 1.0)` | `[]` |
 | `count_outliers([], 0.0, 1.0)` | `0` |
 | `moving_average([], 2)` | `ValueError: window must be between 1 and len(data)` |
@@ -453,9 +397,8 @@ Tuples behave identically to lists, integers are promoted to `float`, and range 
 | `sensor_summary([])` | `ValueError: data must not be empty` |
 
 #### Invalid Input Exceptions
-
 | Condition | Raised Exception |
-| --- | --- |
+| :--- | :--- |
 | `data` is a `str` or `dict` | `TypeError: data must be a list or a tuple` |
 | An element in `data` is a `str` | `TypeError: must be real number, not str` |
 | `minimum > maximum` | `ValueError: minimum must not be greater than maximum` |
@@ -465,19 +408,16 @@ Tuples behave identically to lists, integers are promoted to `float`, and range 
 | Wrong argument count | `TypeError: function takes exactly 3 arguments (1 given)` |
 
 #### Benchmark Output (1,000,000 Readings)
-
 ```text
 C extension sensor_summary : 0.0117 s
 Pure Python equivalent     : 0.0396 s
-
 ```
-
 *(Exact timings vary by hardware; the C implementation runs roughly 3–4x faster than pure Python.)*
 
 ### 7.6 Time and Space Complexity
 
 | Function | Time Complexity | Extra Space |
-| --- | --- | --- |
+| :--- | :--- | :--- |
 | `filter_readings` | $O(n)$ | $O(k)$ for the $k$ retained readings |
 | `count_outliers` | $O(n)$ | $O(1)$ |
 | `moving_average` | $O(n)$ (sliding window sum) | $O(n - \text{window} + 1)$ |
@@ -489,45 +429,37 @@ Pure Python equivalent     : 0.0396 s
 ## 8. Project 4: Multithreaded Library Book Reservation System
 
 ### 8.1 Overview
-
 A concurrent producer-consumer simulation in C using POSIX threads (`pthread`), a fixed-capacity circular buffer (`QUEUE_CAPACITY = 5`), a mutex (`pthread_mutex_t`), and condition variables (`pthread_cond_t`).
 
 Three threads cooperate:
 
 | Thread | Role | Behavior |
-| --- | --- | --- |
+| :--- | :--- | :--- |
 | **Student** | Producer | Generates `15` sequential reservation requests (`1` per second) and enqueues them. Blocks on `not_full` when the queue reaches capacity (`5`). |
 | **Library Staff** | Consumer | Dequeues pending requests and blocks on `not_empty` when the queue is empty. Simulates a `3`-second verification, then approves or rejects each request based on book availability. |
 | **Monitor** | Reporter | Wakes every `4` seconds via `pthread_cond_timedwait` (and immediately upon completion) to report overall metrics and a per-book breakdown of approved and rejected reservations. |
 
 ### 8.2 Compile
-
 Run from the `project4_library_reservation/` folder:
 
 ```bash
 gcc -Wall -Wextra -pthread -o library_reservation library_reservation.c
-
 ```
 
 ### 8.3 Run
-
 ```bash
 ./library_reservation
-
 ```
-
 The simulation processes `15` requests with a `3`-second verification delay each, so a complete run takes approximately `45` seconds.
 
 ### 8.4 Inputs
-
 The simulation is self-contained and requires no interactive runtime input. All parameters are preconfigured via constants and a read-only catalog:
-
 * **Total Requests:** `15` (`reservation_id` `1` through `15`)
 * **Queue Capacity:** `5` pending requests
 * **Availability Rule:** Books with **even IDs** are available (approved); books with **odd IDs** are unavailable (rejected).
 
 | Book ID | Title | Availability |
-| --- | --- | --- |
+| :--- | :--- | :--- |
 | `101` | The C Programming Language | Odd $\rightarrow$ Unavailable |
 | `102` | Operating System Concepts | Even $\rightarrow$ Available |
 | `103` | Computer Networks | Odd $\rightarrow$ Unavailable |
@@ -536,7 +468,6 @@ The simulation is self-contained and requires no interactive runtime input. All 
 | `106` | Design Patterns | Even $\rightarrow$ Available |
 
 ### 8.5 Expected Output
-
 The terminal displays real-time logs of submissions, queue-full blocking, approvals/rejections, periodic monitor reports, and clean thread termination (`...` indicates omitted intermediate lines):
 
 ```text
@@ -596,11 +527,9 @@ Queue Capacity: 5 | Total Requests: 15
 [Monitor] Monitoring complete. Monitor exiting.
 
 All threads joined and resources cleaned up. Goodbye.
-
 ```
 
 **Verification Checklist:**
-
 * Queue size stays within `[0, 5]` at all times.
 * Producer logs `Queue FULL` and pauses when `5` requests are pending.
 * Consumer logs `Queue EMPTY` and waits when `0` requests are pending.
@@ -612,11 +541,10 @@ All threads joined and resources cleaned up. Goodbye.
 ## 9. Project 5: Concurrent TCP University Event Registration
 
 ### 9.1 Overview
-
 A multi-client TCP client-server system written in C. Students connect to a central server over TCP, authenticate with a student ID, view events, and register for available seats. Each client session runs in its own detached POSIX thread while shared event records are protected by mutexes so no event can ever be over-booked under simultaneous load.
 
 | Event ID | Name | Capacity |
-| --- | --- | --- |
+| :--- | :--- | :--- |
 | `101` | AI Workshop | `5` |
 | `102` | Cybersecurity Seminar | `4` |
 | `103` | Research Conference | `6` |
@@ -625,58 +553,44 @@ A multi-client TCP client-server system written in C. Students connect to a cent
 * **Features:** Line-based text protocol, authentication enforcement, duplicate/capacity validation, timestamped server logging, 120-second idle timeout, graceful shutdown on `Ctrl+C`, disk persistence (`registrations.txt`), and asynchronous `NOTICE` broadcasts when an event fills up.
 
 ### 9.2 Compile
-
 Run from the `project5_tcp_registration/` folder:
 
 ```bash
 gcc -Wall -Wextra -pthread server.c events.c net_util.c -o server
 gcc -Wall -Wextra -pthread client.c net_util.c -o client
-
 ```
 
 ### 9.3 Run
-
 **Server (Terminal 1):**
-
 ```bash
 ./server            # listens on default port 8080
 ./server 9000       # optional: listen on a custom port
-
 ```
-
 Stop the server with `Ctrl+C` (`SIGINT`). It notifies connected clients, waits for active sessions to close, and prints final registration counts.
 
 **Clients (Terminals 2, 3, ...; up to 10 concurrent clients):**
-
 ```bash
 ./client                         # connects to 127.0.0.1 port 8080
 ./client 192.168.1.20 8080       # optional: custom IPv4 address and port
-
 ```
-
 *(The server argument must be an IPv4 address rather than a hostname.)*
 
 ### 9.4 Inputs
-
 1. **Student ID:** Enter an authorized ID (e.g., `S1001`).
 2. **Menu Selection (`Event ID to register (L = list, 0 = exit):`):**
-* `101`, `102`, or `103` — Registers the authenticated student for that event.
-* `L` — Refreshes and displays the current event table.
-* `0` — Disconnects gracefully and closes the client session.
-
-
+   * `101`, `102`, or `103` — Registers the authenticated student for that event.
+   * `L` — Refreshes and displays the current event table.
+   * `0` — Disconnects gracefully and closes the client session.
 
 The client also supports piped input for automated testing:
 
 ```bash
 printf 'S1001\n101\n0\n' | ./client
-
 ```
 
 ### 9.5 Expected Output
 
 #### Interactive Client Session
-
 ```text
 [SUCCESS] Connected to University Event Registration Server
 Enter student ID: S1001
@@ -692,22 +606,18 @@ Event ID to register (L = list, 0 = exit): 101
 Event ID to register (L = list, 0 = exit): 0
 [SUCCESS] Goodbye S1001
 Registration session closed. Goodbye, S1001.
-
 ```
 
 #### Authentication Failure
-
 ```text
 Enter student ID: X9999
 [ERROR] Authentication failed: unknown student ID
 Authentication failed. Closing connection.
-
 ```
 
 #### Edge-Case Responses
-
 | Scenario | Message Displayed |
-| --- | --- |
+| :--- | :--- |
 | Duplicate registration by same student | `[ERROR] Already registered for event 101` |
 | Event has reached capacity | `[ERROR] Event 102 is full` |
 | Non-existent event ID | `[ERROR] Event 999 does not exist` |
@@ -719,34 +629,29 @@ Authentication failed. Closing connection.
 | Command sent before `LOGIN` | `ERR Please login first.` |
 
 #### Server Log Output (Terminal 1)
-
 ```text
- Multi-Threaded TCP Server listening on port 8080 (Ctrl+C to stop)
- New connection from 127.0.0.1:41234 (slot 0)
- Student S1001 authenticated (127.0.0.1:41234)
- Connected clients (1): S1001
- S1001 REGISTERED for event 101 (places left: 4)
- S1001 ended the session (QUIT)
- Connected clients: 0
-
+[08:04:12] Multi-Threaded TCP Server listening on port 8080 (Ctrl+C to stop)
+[08:04:13] New connection from 127.0.0.1:41234 (slot 0)
+[08:04:13] Student S1001 authenticated (127.0.0.1:41234)
+[08:04:13] Connected clients (1): S1001
+[08:04:14] S1001 REGISTERED for event 101 (places left: 4)
+[08:04:15] S1001 ended the session (QUIT)
+[08:04:15] Connected clients: 0
 ```
-
 *(Abruptly terminated clients are logged as `<ID> disconnected (connection closed by client)` without affecting other sessions.)*
 
 ### 9.6 Automated Demo
-
 Compile both `server` and `client` first, ensure port `8080` is free, and run:
 
 ```bash
 chmod +x run_demo.sh
 ./run_demo.sh > demo_output.txt 2>&1
-
 ```
 
 The script runs for ~40 seconds and verifies 10 scenarios:
 
 | Test | Scenario | Expected Result |
-| --- | --- | --- |
+| :--- | :--- | :--- |
 | **1** | Login, list events, register | Registration succeeds; 4 places left in event `101` |
 | **2** | Unknown student ID | Authentication rejected |
 | **3** | Duplicate registration | Rejected (`Already registered for event 101`) |
@@ -760,7 +665,6 @@ The script runs for ~40 seconds and verifies 10 scenarios:
 | **10** | Server receives `SIGINT` with active client | Client receives shutdown notice and disconnects cleanly |
 
 Final summary at the end of `demo_output.txt`:
-
 ```text
 Event 101: 1  Event 102: 4  Event 103: 6
 
@@ -768,20 +672,16 @@ Event 101: 1  Event 102: 4  Event 103: 6
   Event 101 (AI Workshop): 1/5 registered
   Event 102 (Cybersecurity Seminar): 4/4 registered
   Event 103 (Research Conference): 6/6 registered
-
 ```
 
 ### 9.7 Persistence & Protocol Summary
-
 * **Storage & Reset:** Successful registrations are appended to `registrations.txt` (`<event_id> <student_id>`) and reloaded on server startup. To reset state, stop the server and run `rm -f registrations.txt` (`run_demo.sh` resets this file automatically).
 * **Line-Based Protocol (`\n`-terminated):**
-* `LOGIN <student_id>` $\rightarrow$ `OK ...` or `ERR ...`
-* `LIST` $\rightarrow$ `EVENTS`, `EVENT <id>|<name>|<capacity>|<registered>`, `END`
-* `REGISTER <event_id>` $\rightarrow$ `OK ...` or `ERR ...`
-* `QUIT` $\rightarrow$ `OK Goodbye <student_id>`
-* Server push: `NOTICE <message>`
-
-
+  * `LOGIN <student_id>` $\rightarrow$ `OK ...` or `ERR ...`
+  * `LIST` $\rightarrow$ `EVENTS`, `EVENT <id>|<name>|<capacity>|<registered>`, `END`
+  * `REGISTER <event_id>` $\rightarrow$ `OK ...` or `ERR ...`
+  * `QUIT` $\rightarrow$ `OK Goodbye <student_id>`
+  * Server push: `NOTICE <message>`
 * **Concurrency Design:** One detached worker thread per client (`main` only calls `accept()`), protected by three separate mutexes (event state, connected-client table, and log output). Capacity checks and counter increments occur atomically under the event mutex without performing network I/O inside the critical section.
 
 ---
@@ -789,7 +689,7 @@ Event 101: 1  Event 102: 4  Event 103: 6
 ## 10. Troubleshooting
 
 | Problem | Fix |
-| --- | --- |
+| :--- | :--- |
 | `nasm: command not found` | Install NASM: `sudo apt install nasm` |
 | `Python.h: No such file or directory` | Install Python development headers: `sudo apt install python3-dev` |
 | `ModuleNotFoundError: No module named 'sensor_processor'` | Build the `.so` extension first and run Python from `project3_c_extension/` |
@@ -798,9 +698,3 @@ Event 101: 1  Event 102: 4  Event 103: 6
 | `Bind failed: Address already in use` | Stop any running `./server` instance, or start on another port: `./server 9000` and `./client 127.0.0.1 9000` |
 | `Connection Failed` in `./client` | Ensure `./server` is running first and the IPv4 address and port match |
 | `run_demo.sh` shows unexpected counts | Delete `registrations.txt`, ensure no background `./server` is running, and re-run `./run_demo.sh` |
-
-```
-
-<FollowUp label="Would you like me to draft the written Analysis Report (Parts B, C, and D) for Project 1 to save in project1_reverse_engineering/analysis_report.md?" query="Write a complete, ready-to-save analysis_report.md for Project 1 covering Parts B, C, and D using my bank_system disassembly, strace, and GDB findings."/>
-
-```
